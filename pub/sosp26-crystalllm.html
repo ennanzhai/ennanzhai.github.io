@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CrystalLLM 论文解读：用少量 GPU 高保真模拟大规模 LLM 训练">
+  <title>CrystalLLM：用少量 GPU 看见大规模训练</title>
+  <style>
+    :root{--bg:#071119;--panel:#0d1c27;--panel2:#112634;--ink:#edf7fb;--muted:#9eb5c2;--line:#254253;--cyan:#66e2ff;--blue:#5c7cff;--mint:#76e6b5;--amber:#ffc76a;--rose:#ff7895;--shadow:0 22px 70px rgba(0,0,0,.28);--radius:22px;--max:1180px;color-scheme:dark}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;overflow-x:hidden;background:radial-gradient(circle at 75% -10%,#12354a 0,transparent 34rem),var(--bg);color:var(--ink);font:16px/1.72 ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}a{color:var(--cyan);text-underline-offset:4px}a:focus-visible{outline:3px solid var(--amber);outline-offset:4px}.skip{position:absolute;left:-999px;top:1rem;background:#fff;color:#000;padding:.65rem 1rem;z-index:99}.skip:focus{left:1rem}.wrap{width:min(var(--max),calc(100% - 36px));margin:auto}.hero{padding:76px 0 42px;overflow:hidden;background:#071119;color:#edf7fb}.eyebrow{display:inline-flex;gap:.55rem;align-items:center;color:var(--cyan);font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.eyebrow:before{content:"";width:28px;height:2px;background:var(--cyan)}h1{font-size:clamp(2.8rem,7vw,6.3rem);line-height:.93;letter-spacing:-.065em;max-width:980px;margin:.6rem 0 1.2rem}.lede{max-width:760px;color:#c8dae3;font-size:clamp(1.05rem,2vw,1.35rem);overflow-wrap:anywhere}.hero-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:34px;align-items:center}.hero-grid>*{min-width:0}.hero-art{min-width:0;overflow:hidden;padding:22px;border:1px solid #254253;border-radius:30px;background:linear-gradient(145deg,rgba(102,226,255,.09),rgba(92,124,255,.03));box-shadow:var(--shadow)}.hero-art svg{display:block;width:100%;height:auto}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.72rem 1rem;border:1px solid #254253;border-radius:999px;background:#0b1922;text-decoration:none;font-weight:750}.btn.primary{background:var(--cyan);color:#04131a;border-color:var(--cyan)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:34px 0 10px}.metric{min-width:0;padding:20px;border:1px solid #254253;border-radius:18px;background:rgba(13,28,39,.86)}.metric b{display:block;font-size:clamp(1.7rem,4vw,2.65rem);line-height:1;color:var(--cyan);letter-spacing:-.04em}.metric span{display:block;margin-top:.65rem;color:#9eb5c2;font-size:.88rem}.source{display:inline-block;border:1px solid #315468;border-radius:999px;padding:.16rem .55rem;color:#a9c3d0;font-size:.74rem;white-space:nowrap}.toc{position:sticky;top:0;z-index:20;border-block:1px solid var(--line);background:rgba(7,17,25,.88);backdrop-filter:blur(14px)}.toc .wrap{display:flex;gap:8px;overflow:auto;padding:10px 0;scrollbar-width:none}.toc a{white-space:nowrap;padding:.45rem .78rem;border-radius:999px;color:#b9cbd5;text-decoration:none;font-size:.86rem}.toc a:hover{background:var(--panel2);color:#fff}main{padding-bottom:80px}section{padding:76px 0;scroll-margin-top:60px;border-bottom:1px solid rgba(37,66,83,.58)}.section-kicker{color:var(--mint);font-size:.8rem;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.section-head{display:grid;grid-template-columns:.7fr 1.3fr;gap:30px;align-items:end;margin-bottom:34px}.section-head h2{font-size:clamp(2rem,4.5vw,4rem);line-height:1.05;letter-spacing:-.045em;margin:.35rem 0}.section-head p{color:var(--muted);font-size:1.05rem;margin:0}.card{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(160deg,rgba(17,38,52,.95),rgba(10,23,32,.96));box-shadow:var(--shadow)}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.problem{padding:24px;position:relative;overflow:hidden}.problem .num{font:800 3.2rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--amber)}.problem h3,.challenge h3{margin:.7rem 0 .35rem;font-size:1.15rem}.problem p,.challenge p{margin:0;color:var(--muted)}.why-map{padding:28px;margin-top:18px}.why-map svg,.diagram svg{display:block;width:100%;height:auto}.challenge{padding:28px}.challenge .tag{font:800 .75rem/1 ui-monospace,monospace;color:var(--rose);text-transform:uppercase}.quote{margin:28px 0;padding:30px;border-left:4px solid var(--cyan);background:linear-gradient(90deg,rgba(102,226,255,.09),transparent);font-size:clamp(1.35rem,3vw,2.15rem);line-height:1.32;font-weight:760;letter-spacing:-.025em}.diagram{padding:20px;overflow:hidden}.diagram figcaption{margin:12px 8px 0;color:var(--muted);font-size:.84rem}.legend{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 0}.legend span{display:inline-flex;gap:7px;align-items:center;color:var(--muted);font-size:.83rem}.dot{width:10px;height:10px;border-radius:3px;background:var(--cyan)}.dot.mint{background:var(--mint)}.dot.amber{background:var(--amber)}.dot.rose{background:var(--rose)}.steps{counter-reset:step;display:grid;gap:12px}.step{counter-increment:step;display:grid;grid-template-columns:54px 1fr;gap:16px;padding:20px;border:1px solid var(--line);border-radius:18px;background:rgba(13,28,39,.72)}.step:before{content:counter(step,decimal-leading-zero);display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--cyan);color:#04131a;font-weight:900}.step h3{margin:0 0 .2rem;font-size:1rem}.step p{margin:0;color:var(--muted)}code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#bdeeff;background:#102c3a;padding:.12rem .35rem;border-radius:5px}.result-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.result{padding:25px}.result h3{margin:0 0 8px}.result p{color:var(--muted)}.span-7{grid-column:span 7}.span-5{grid-column:span 5}.span-12{grid-column:1/-1}.bar-chart{display:grid;gap:10px;margin-top:22px}.bar-row{display:grid;grid-template-columns:130px 1fr 64px;gap:10px;align-items:center;font-size:.84rem}.track{height:12px;border-radius:999px;background:#07131b;overflow:hidden}.fill{height:100%;width:var(--w);background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:inherit}.fill.bad{background:linear-gradient(90deg,var(--rose),var(--amber))}.big-number{font-size:clamp(3rem,7vw,6rem);line-height:.9;letter-spacing:-.07em;color:var(--cyan);font-weight:900}.compare{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;margin-top:20px}.compare .box{padding:20px;border:1px solid var(--line);border-radius:16px}.compare .arrow{color:var(--mint);font-size:2rem}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:18px}table{border-collapse:collapse;width:100%;min-width:760px;background:#0b1a24}th,td{padding:13px 14px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--cyan);font-size:.79rem;text-transform:uppercase;letter-spacing:.05em;background:#102633}tr:last-child td{border-bottom:0}.note{padding:18px 20px;border:1px dashed #426578;border-radius:16px;color:#b7cbd5;background:rgba(20,44,58,.45)}.limitations{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.limitations li{margin:.45rem 0;color:var(--muted)}footer{padding:40px 0 70px;color:var(--muted);font-size:.86rem}.paper-ref{padding:22px;border-top:1px solid var(--line)}
+    @media(max-width:850px){.hero-grid,.section-head{grid-template-columns:minmax(0,1fr)}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:minmax(0,1fr)}.grid-2{grid-template-columns:minmax(0,1fr)}.result-grid{display:block}.result{margin-bottom:16px}.limitations{grid-template-columns:minmax(0,1fr)}.hero{padding-top:46px}.bar-row{grid-template-columns:100px minmax(0,1fr) 54px}.compare{grid-template-columns:minmax(0,1fr)}.compare .arrow{transform:rotate(90deg);justify-self:center}}
+    @media(max-width:480px){.wrap{width:min(var(--max),calc(100% - 24px))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:15px}.metric b{font-size:1.75rem}.metric .source{white-space:normal}.step{grid-template-columns:42px minmax(0,1fr);padding:16px}.step:before{width:38px;height:38px}.diagram{padding:10px}.source{white-space:normal}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+    @media(prefers-color-scheme:light){:root{--bg:#f1f6f8;--panel:#fff;--panel2:#e8f2f6;--ink:#10212b;--muted:#506975;--line:#bed1da;--shadow:0 18px 55px rgba(30,65,80,.12);color-scheme:light}body{background:radial-gradient(circle at 75% -10%,#d4f3fb 0,transparent 34rem),var(--bg)}.toc{background:rgba(241,246,248,.9)}.btn{background:#fff}.card{background:linear-gradient(160deg,#fff,#f2f8fa)}code{background:#def1f8;color:#123e50}.track{background:#d8e5ea}.table-wrap table{background:#fff}th{background:#e4f1f5}.note{background:#e8f4f7}}
+  </style>
+</head>
+<body>
+<a class="skip" href="#content">跳到正文</a>
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">SOSP ’26 · Paper Walkthrough</div>
+      <h1>少量 GPU，<br>看见完整规模</h1>
+      <p class="lede"><strong>CrystalLLM</strong> 让少数被观察的 ranks 运行原始训练程序，其余 ranks 按高保真执行图充当虚拟参与者，从而在不缩小并行配置的前提下复现大规模 LLM 训练。</p>
+      <div class="actions"><a class="btn primary" href="#motivation">开始阅读</a><a class="btn" href="sosp26-crystalllm.pdf">打开原论文 PDF</a></div>
+    </div>
+    <figure class="hero-art" aria-labelledby="hero-title hero-desc">
+      <svg viewBox="0 0 560 430" role="img">
+        <title id="hero-title">CrystalLLM 的真实 rank 与虚拟 rank</title><desc id="hero-desc">左侧少量 sandbox GPU 运行真实 rank，右侧 assistant GPU 重放大量 virtual ranks，两者通过真实通信连接。</desc>
+        <defs><linearGradient id="g1" x1="0" x2="1"><stop stop-color="#66e2ff"/><stop offset="1" stop-color="#5c7cff"/></linearGradient></defs>
+        <rect x="20" y="24" width="520" height="382" rx="26" fill="#091722" stroke="#315468"/>
+        <text x="48" y="64" fill="#edf7fb" font-size="18" font-weight="800">LOGICAL CLUSTER · 8192 RANKS</text>
+        <g fill="#163346" stroke="#3f6579">
+          <rect x="48" y="91" width="64" height="42" rx="9"/><rect x="120" y="91" width="64" height="42" rx="9"/><rect x="192" y="91" width="64" height="42" rx="9"/><rect x="264" y="91" width="64" height="42" rx="9"/><rect x="336" y="91" width="64" height="42" rx="9"/><rect x="408" y="91" width="64" height="42" rx="9"/>
+          <rect x="84" y="141" width="64" height="42" rx="9"/><rect x="156" y="141" width="64" height="42" rx="9"/><rect x="228" y="141" width="64" height="42" rx="9"/><rect x="300" y="141" width="64" height="42" rx="9"/><rect x="372" y="141" width="64" height="42" rx="9"/>
+        </g>
+        <g fill="url(#g1)"><rect x="48" y="91" width="64" height="42" rx="9"/><rect x="120" y="91" width="64" height="42" rx="9"/></g>
+        <g fill="#9eb5c2" font-size="10" font-family="monospace"><text x="64" y="117">REAL 0</text><text x="136" y="117">REAL 1</text><text x="204" y="117">VIRTUAL</text><text x="276" y="117">VIRTUAL</text><text x="348" y="117">VIRTUAL</text><text x="420" y="117">VIRTUAL</text><text x="104" y="167">VIRTUAL</text><text x="176" y="167">VIRTUAL</text><text x="248" y="167">VIRTUAL</text><text x="320" y="167">VIRTUAL</text><text x="392" y="167">VIRTUAL</text></g>
+        <path d="M280 201v47" stroke="#66e2ff" stroke-width="3" stroke-dasharray="5 7"/><path d="M270 239l10 12 10-12" fill="none" stroke="#66e2ff" stroke-width="3"/>
+        <rect x="48" y="270" width="190" height="94" rx="18" fill="#102d3d" stroke="#66e2ff"/><text x="72" y="303" fill="#66e2ff" font-size="15" font-weight="800">SANDBOX GPUs</text><text x="72" y="330" fill="#edf7fb" font-size="13">原程序 · 真实 kernel</text><text x="72" y="351" fill="#9eb5c2" font-size="12">ranks of interest</text>
+        <rect x="320" y="270" width="190" height="94" rx="18" fill="#17233e" stroke="#5c7cff"/><text x="344" y="303" fill="#8097ff" font-size="15" font-weight="800">ASSISTANT GPUs</text><text x="344" y="330" fill="#edf7fb" font-size="13">execution graph replay</text><text x="344" y="351" fill="#9eb5c2" font-size="12">virtual participants</text>
+        <path d="M238 317h82" stroke="#76e6b5" stroke-width="4"/><path d="M307 308l13 9-13 9" fill="none" stroke="#76e6b5" stroke-width="4"/><text x="248" y="302" fill="#76e6b5" font-size="11">REAL NCCL</text>
+      </svg>
+    </figure>
+  </div>
+  <div class="wrap metrics" aria-label="论文核心结果">
+    <div class="metric"><b>0.58%</b><span>平均 iteration-time error<br><span class="source">PDF p.10 · Fig.7</span></span></div>
+    <div class="metric"><b>1.98%</b><span>最大绝对误差<br><span class="source">PDF p.10–11 · Fig.7</span></span></div>
+    <div class="metric"><b>&lt;0.01%</b><span>peak memory error<br><span class="source">PDF p.10–11 · Fig.8</span></span></div>
+    <div class="metric"><b>&lt;0.4%</b><span>8192-GPU 目标所需物理 GPU 比例<br><span class="source">PDF p.11 · Fig.9</span></span></div>
+  </div>
+</header>
+<nav class="toc" aria-label="章节导航"><div class="wrap"><a href="#motivation">01 问题与动机</a><a href="#challenges">02 技术挑战</a><a href="#insight">03 核心方案</a><a href="#walkthrough">04 执行示例</a><a href="#evaluation">05 实验结果</a><a href="#limits">06 边界</a></div></nav>
+<main id="content">
+<section id="motivation"><div class="wrap">
+  <div class="section-head"><div><div class="section-kicker">01 · Problem</div><h2>规模本身，<br>就是 bug 的一部分</h2></div><p>性能回退、OOM、pipeline bubble 和通信 stall 往往只在原始并行配置下出现。把作业缩小，正好会改变要诊断的 DP/PP/TP/EP、batch、sharding 与内存布局。</p></div>
+  <div class="grid-3">
+    <article class="card problem"><div class="num">10K+</div><h3>生产规模</h3><p>前沿模型训练使用数千至数万 GPU；发布节奏约 3–6 个月，而 GPU 世代约 2 年更新一次。<br><span class="source">PDF p.1–2 · §1–2.1</span></p></article>
+    <article class="card problem"><div class="num">≈8</div><h3>真正关心的 ranks</h3><p>调试时，工程师通常只需深入观察少量 ranks；其余 ranks 的价值在于维持真实交互环境。<br><span class="source">PDF p.3 · §2.4</span></p></article>
+    <article class="card problem"><div class="num">+20.04%</div><h3>“观察”也会扰动系统</h3><p>128-GPU Qwen3 上，PyTorch Profiler 最多让 iteration time 增加 20.04%。<br><span class="source">PDF p.5 · §4.1</span></p></article>
+  </div>
+  <figure class="card why-map diagram" aria-labelledby="tradeoff-title">
+    <svg viewBox="0 0 1050 360" role="img">
+      <title id="tradeoff-title">现有复现路径的三难困境</title>
+      <line x1="525" y1="52" x2="170" y2="282" stroke="#315468" stroke-width="3"/><line x1="525" y1="52" x2="880" y2="282" stroke="#315468" stroke-width="3"/><line x1="170" y1="282" x2="880" y2="282" stroke="#315468" stroke-width="3"/>
+      <circle cx="525" cy="74" r="64" fill="#123044" stroke="#66e2ff" stroke-width="3"/><text x="525" y="67" text-anchor="middle" fill="#edf7fb" font-size="18" font-weight="800">Full-scale</text><text x="525" y="94" text-anchor="middle" fill="#66e2ff" font-size="13">真实，但资源不可得</text>
+      <circle cx="170" cy="282" r="64" fill="#241b2b" stroke="#ff7895" stroke-width="3"/><text x="170" y="275" text-anchor="middle" fill="#edf7fb" font-size="18" font-weight="800">Simulation</text><text x="170" y="302" text-anchor="middle" fill="#ff9caf" font-size="13">便宜，但模型会漂移</text>
+      <circle cx="880" cy="282" r="64" fill="#2b2718" stroke="#ffc76a" stroke-width="3"/><text x="880" y="275" text-anchor="middle" fill="#edf7fb" font-size="18" font-weight="800">Downscale</text><text x="880" y="302" text-anchor="middle" fill="#ffd999" font-size="13">真执行，但行为变了</text>
+      <rect x="402" y="190" width="246" height="72" rx="18" fill="#102d3d" stroke="#76e6b5" stroke-width="2"/><text x="525" y="220" text-anchor="middle" fill="#76e6b5" font-size="19" font-weight="850">CrystalLLM</text><text x="525" y="246" text-anchor="middle" fill="#d6e9ef" font-size="14">只真实执行“观察边界”</text>
+    </svg>
+    <figcaption>解读：传统方法在真实性、成本和规模之间三选二；CrystalLLM 将“逻辑规模”与“物理 GPU 数”解耦。依据 §2 重绘。<span class="source">PDF p.2–3</span></figcaption>
+  </figure>
+</div></section>
+<section id="challenges"><div class="wrap">
+  <div class="section-head"><div><div class="section-kicker">02 · Challenges</div><h2>为什么已有方法<br>不 work</h2></div><p>难点并非把事件列表“播放一遍”，而是既要拿到可信的大规模时序，又要让少量 GPU 上的目标 ranks 仍感受到真实的大规模同步与通信。</p></div>
+  <div class="grid-2">
+    <article class="card challenge"><div class="tag">Challenge 01</div><h3>You need scale to see scale</h3><p>高保真 replay 需要知道每个 rank 做什么、先后依赖与真实持续时间；但全规模采集本身就需要全规模 GPU。若把很多 ranks 轮流塞进少量 GPU，context switching 又会污染 timing。</p><p><span class="source">PDF p.3 · §2.5</span></p></article>
+    <article class="card challenge"><div class="tag">Challenge 02</div><h3>Preserve behavior at small scale</h3><p>即使有准确 graph，远端 ranks 仍要参与 collective。直接实例化数千 virtual ranks 会耗尽 CUDA context、NCCL buffer，并争抢 SM、PCIe 和显存带宽。</p><p><span class="source">PDF p.3 · §2.5</span></p></article>
+  </div>
+  <div class="grid-3" style="margin-top:16px">
+    <article class="card problem"><div class="num">≈10 TB</div><h3>Context 状态</h3><p>128 × 80GB A100 的上下文状态量级；保存/恢复近满载 context 可超过 2 分钟。<br><span class="source">PDF p.6 · §4.2</span></p></article>
+    <article class="card problem"><div class="num">8,617</div><h3>NCCL groups</h3><p>2000 virtual ranks 的直接实现产生 8617 groups，group reduction 后只需 82。<br><span class="source">PDF p.8 · §5.2</span></p></article>
+    <article class="card problem"><div class="num">148×</div><h3>通信膨胀</h3><p>不做 pruning 的 vanilla emulation，32-rank microbenchmark 最大通信延迟膨胀 148×。<br><span class="source">PDF p.12 · Fig.13</span></p></article>
+  </div>
+</div></section>
+<section id="insight"><div class="wrap">
+  <div class="section-head"><div><div class="section-kicker">03 · Insight</div><h2>真实执行边界，<br>虚拟化远端世界</h2></div><p>核心不是重写训练框架，而是保留目标 rank 的原程序、真实 GPU kernel 和真实 NCCL 通信；只把其余 ranks 的计算替换为按 execution graph 等待。</p></div>
+  <blockquote class="quote">大规模 interaction structure 并不要求所有 ranks 同时驻留在物理 GPU 上。</blockquote>
+  <figure class="card diagram" aria-labelledby="overview-title">
+    <svg viewBox="0 0 1120 510" role="img">
+      <title id="overview-title">CrystalLLM 两阶段系统总览</title>
+      <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#66e2ff"/></marker></defs>
+      <rect x="30" y="32" width="470" height="440" rx="24" fill="#0b202c" stroke="#315468"/><text x="58" y="70" fill="#66e2ff" font-size="16" font-weight="800">PHASE 1 · GRAPH PREPARATION</text>
+      <rect x="70" y="104" width="180" height="66" rx="13" fill="#123247" stroke="#66e2ff"/><text x="160" y="132" text-anchor="middle" fill="#edf7fb" font-size="15" font-weight="800">Program Coordinator</text><text x="160" y="153" text-anchor="middle" fill="#a8c1cc" font-size="12">context-switch ranks</text>
+      <rect x="282" y="104" width="174" height="66" rx="13" fill="#152842" stroke="#5c7cff"/><text x="369" y="132" text-anchor="middle" fill="#edf7fb" font-size="15" font-weight="800">CrystalTrace</text><text x="369" y="153" text-anchor="middle" fill="#a8c1cc" font-size="12">minimal replay events</text>
+      <path d="M250 137h32" stroke="#66e2ff" stroke-width="2" marker-end="url(#arr)"/>
+      <rect x="70" y="220" width="386" height="72" rx="14" fill="#122b39" stroke="#76e6b5"/><text x="263" y="249" text-anchor="middle" fill="#76e6b5" font-size="15" font-weight="800">① Bare Graph</text><text x="263" y="272" text-anchor="middle" fill="#bad0da" font-size="12">operations + intra/inter-rank dependencies</text>
+      <path d="M263 170v50" stroke="#66e2ff" stroke-width="2" marker-end="url(#arr)"/>
+      <rect x="70" y="342" width="174" height="82" rx="14" fill="#102d3d" stroke="#66e2ff"/><text x="157" y="371" text-anchor="middle" fill="#edf7fb" font-size="14" font-weight="800">② Timing Filling</text><text x="157" y="396" text-anchor="middle" fill="#9eb5c2" font-size="12">slice-by-slice</text>
+      <rect x="282" y="342" width="174" height="82" rx="14" fill="#25301f" stroke="#76e6b5"/><text x="369" y="371" text-anchor="middle" fill="#edf7fb" font-size="14" font-weight="800">③ Calibration</text><text x="369" y="396" text-anchor="middle" fill="#9eb5c2" font-size="12">global timeline</text>
+      <path d="M244 383h38" stroke="#76e6b5" stroke-width="2" marker-end="url(#arr)"/>
+      <rect x="570" y="32" width="520" height="440" rx="24" fill="#101a2e" stroke="#405384"/><text x="598" y="70" fill="#8097ff" font-size="16" font-weight="800">PHASE 2 · HYBRID EMULATION</text>
+      <rect x="612" y="104" width="186" height="106" rx="16" fill="#123247" stroke="#66e2ff"/><text x="705" y="137" text-anchor="middle" fill="#66e2ff" font-size="15" font-weight="800">SANDBOX GPUs</text><text x="705" y="165" text-anchor="middle" fill="#edf7fb" font-size="13">unmodified program</text><text x="705" y="187" text-anchor="middle" fill="#9eb5c2" font-size="12">real kernels · real memory</text>
+      <rect x="860" y="104" width="186" height="106" rx="16" fill="#1d2545" stroke="#5c7cff"/><text x="953" y="137" text-anchor="middle" fill="#8097ff" font-size="15" font-weight="800">ASSISTANT GPUs</text><text x="953" y="165" text-anchor="middle" fill="#edf7fb" font-size="13">virtual-rank replay</text><text x="953" y="187" text-anchor="middle" fill="#9eb5c2" font-size="12">wait compute · run comm</text>
+      <path d="M798 157h62" stroke="#76e6b5" stroke-width="4" marker-end="url(#arr)"/><path d="M860 181h-62" stroke="#76e6b5" stroke-width="4" marker-end="url(#arr)"/><text x="829" y="142" text-anchor="middle" fill="#76e6b5" font-size="11">REAL NCCL</text>
+      <rect x="612" y="278" width="434" height="72" rx="14" fill="#17243a" stroke="#8097ff"/><text x="829" y="307" text-anchor="middle" fill="#edf7fb" font-size="15" font-weight="800">Execution Graph</text><text x="829" y="331" text-anchor="middle" fill="#a8c1cc" font-size="12">duration · dependency · synchronization</text>
+      <path d="M500 383C550 383 530 314 612 314" fill="none" stroke="#66e2ff" stroke-width="3" marker-end="url(#arr)"/>
+      <rect x="684" y="392" width="290" height="48" rx="24" fill="#76e6b5"/><text x="829" y="422" text-anchor="middle" fill="#071119" font-size="14" font-weight="900">iteration · memory · kernel trace</text>
+      <path d="M829 350v42" stroke="#76e6b5" stroke-width="2" marker-end="url(#arr)"/>
+    </svg>
+    <figcaption>据论文 Fig.1 重绘：先构建并校准 execution graph，再让 sandbox ranks 与 virtual ranks 进行 hybrid emulation。<span class="source">PDF p.4 · Fig.1</span></figcaption>
+  </figure>
+  <figure class="card diagram" style="margin-top:18px" aria-labelledby="workflow-title">
+    <svg viewBox="0 0 1120 380" role="img">
+      <title id="workflow-title">从 bare graph 到全局时间线</title>
+      <g font-family="system-ui,sans-serif">
+        <text x="40" y="42" fill="#66e2ff" font-size="15" font-weight="800">① BARE GRAPH</text><text x="405" y="42" fill="#66e2ff" font-size="15" font-weight="800">② FILL EACH SLICE</text><text x="775" y="42" fill="#66e2ff" font-size="15" font-weight="800">③ CALIBRATE</text>
+        <g stroke="#365267" stroke-width="2"><line x1="62" y1="82" x2="62" y2="330"/><line x1="132" y1="82" x2="132" y2="330"/><line x1="202" y1="82" x2="202" y2="330"/><line x1="430" y1="82" x2="430" y2="330"/><line x1="500" y1="82" x2="500" y2="330"/><line x1="570" y1="82" x2="570" y2="330"/><line x1="800" y1="82" x2="800" y2="330"/><line x1="870" y1="82" x2="870" y2="330"/><line x1="940" y1="82" x2="940" y2="330"/></g>
+        <g fill="#9eb5c2" font-size="11"><text x="48" y="72">R0</text><text x="118" y="72">R1</text><text x="188" y="72">R2</text><text x="416" y="72">R0</text><text x="486" y="72">R1</text><text x="556" y="72">R2</text><text x="786" y="72">R0</text><text x="856" y="72">R1</text><text x="926" y="72">R2</text></g>
+        <g><rect x="50" y="100" width="24" height="58" rx="6" fill="#76e6b5"/><rect x="120" y="125" width="24" height="62" rx="6" fill="#76e6b5"/><rect x="190" y="105" width="24" height="72" rx="6" fill="#ffc76a"/><path d="M74 150C98 150 98 166 120 166" fill="none" stroke="#ff7895" stroke-width="3" stroke-dasharray="5 4"/></g>
+        <g><rect x="418" y="96" width="24" height="84" rx="6" fill="#76e6b5"/><rect x="488" y="139" width="24" height="98" rx="6" fill="#ffc76a"/><rect x="558" y="112" width="24" height="74" rx="6" fill="#76e6b5"/><text x="420" y="274" fill="#9eb5c2" font-size="12">各 slice 的 duration 真实</text><text x="420" y="294" fill="#ff7895" font-size="12">但时间原点彼此不一致</text></g>
+        <g><rect x="788" y="96" width="24" height="84" rx="6" fill="#76e6b5"/><rect x="858" y="180" width="24" height="98" rx="6" fill="#ffc76a"/><rect x="928" y="112" width="24" height="74" rx="6" fill="#76e6b5"/><path d="M812 167C835 167 836 194 858 194" fill="none" stroke="#ff7895" stroke-width="3"/><path d="M882 247C905 247 905 170 928 170" fill="none" stroke="#5c7cff" stroke-width="3"/><text x="787" y="314" fill="#76e6b5" font-size="12">依赖约束对齐为全局 timeline</text></g>
+        <path d="M270 188h78" stroke="#66e2ff" stroke-width="3"/><path d="M337 178l12 10-12 10" fill="none" stroke="#66e2ff" stroke-width="3"/><path d="M640 188h78" stroke="#66e2ff" stroke-width="3"/><path d="M707 178l12 10-12 10" fill="none" stroke="#66e2ff" stroke-width="3"/>
+      </g>
+    </svg>
+    <div class="legend"><span><i class="dot mint"></i>Forward / compute</span><span><i class="dot amber"></i>Backward</span><span><i class="dot rose"></i>Send/receive dependency</span><span><i class="dot"></i>Collective dependency</span></div>
+    <figcaption>据论文 Fig.4 重绘：先拿结构，再分 slice 测真实时长，最后用跨 rank 依赖校准全局时间。<span class="source">PDF p.6 · Fig.4</span></figcaption>
+  </figure>
+</div></section>
+<section id="walkthrough"><div class="wrap">
+  <div class="section-head"><div><div class="section-kicker">04 · Walkthrough</div><h2>1024 个逻辑 ranks，<br>8 个 sandbox slots</h2></div><p>这个例子展示 CrystalLLM 如何在不改变 1024-rank 训练配置的情况下，用 8 个真实执行槽逐步填满全局 execution graph。</p></div>
+  <div class="steps">
+    <article class="step"><div><h3>保持生产配置不变</h3><p>仍以 1024 ranks 启动作业；不缩 DP/PP/TP/EP，因此 optimizer sharding、pipeline schedule 与通信图保持原样。</p></div></article>
+    <article class="step"><div><h3>先收集 bare graph</h3><p>Coordinator 在通信点保存 tensor 和执行上下文、切换到可推进 collective 的 ranks，只保留 operation 与 dependency；此时不信任被切换污染的时间。</p></div></article>
+    <article class="step"><div><h3>Slice 0：ranks 0–7 真执行</h3><p><code>R0…R7</code> 占用 8 个 sandbox GPUs；<code>R8…R1023</code> 在 assistant GPUs 按 bare graph replay，给真实 ranks 提供通信对端。</p></div></article>
+    <article class="step"><div><h3>Slice 1：ranks 8–15 真执行</h3><p>真实窗口向后滑动；上一 slice 的 ranks 转为 virtual。每轮只记录当前 8 ranks 的真实 computation/communication duration。</p></div></article>
+    <article class="step"><div><h3>轮转覆盖全部 ranks</h3><p>继续 <code>R16…R23</code>，直到每个 rank 至少真实执行一次。若利用 DP 对称性，可只采代表性 ranks，进一步减少轮数。</p></div></article>
+    <article class="step"><div><h3>校准跨 slice 时间</h3><p>若 slice 1 的 receive 依赖 slice 0 的 send，便平移 receive 及其后继；传播 collective 约束，形成全局一致 timeline。</p></div></article>
+    <article class="step"><div><h3>最终 hybrid emulation</h3><p>用户指定关注的 ranks 在 sandbox 上运行原程序；virtual ranks 遇到 compute 时等待记录时长，遇到 communication 时参与真实 NCCL。</p></div></article>
+  </div>
+  <p class="note" style="margin-top:18px"><strong>为什么这不是 simulation？</strong> 被测 ranks 的框架、allocator、Python latency、kernel scheduling、显存分配和 NCCL 都真实发生；虚拟化的是远端计算等待，而不是目标 rank 的执行栈。<span class="source">PDF p.4–8 · §3–5</span></p>
+</div></section>
+<section id="evaluation"><div class="wrap">
+  <div class="section-head"><div><div class="section-kicker">05 · Evaluation</div><h2>准确、可扩展，<br>而且能复现 OOM</h2></div><p>主精度实验覆盖 512、1024、2048 GPU 的 Qwen3 MoE 训练；8192 GPU 用于扩展性和资源占用验证，不能混称为同一组精度实验。</p></div>
+  <div class="result-grid">
+    <article class="card result span-7"><h3>18 个配置的 iteration-time error</h3><p>误差均在 ±2% 内，平均绝对误差 0.58%，最大绝对误差 1.98%。</p>
+      <div class="bar-chart" aria-label="各规模最大绝对误差">
+        <div class="bar-row"><span>512 GPUs</span><div class="track"><div class="fill" style="--w:46%"></div></div><b>0.92%</b></div>
+        <div class="bar-row"><span>1024 GPUs</span><div class="track"><div class="fill" style="--w:77%"></div></div><b>1.54%</b></div>
+        <div class="bar-row"><span>2048 GPUs</span><div class="track"><div class="fill" style="--w:99%"></div></div><b>1.98%</b></div>
+      </div><p><span class="source">PDF p.10–11 · Fig.7</span></p></article>
+    <article class="card result span-5"><h3>Peak memory fidelity</h3><div class="big-number">&lt;0.01%</div><p>balanced 与 injected-imbalanced MoE 的估计误差始终低于 0.01%，并成功重现真实 baseline 的 OOM。</p><p><span class="source">PDF p.10–11 · Fig.8</span></p></article>
+    <article class="card result span-5"><h3>8192-GPU logical target</h3><div class="big-number">256</div><p>16 sandbox nodes + 16 assistant nodes，共 32 nodes / 256 physical GPUs，即目标规模的 &lt;0.4%；端到端 emulation &lt;80 分钟，graph collection 约 4 分钟。</p><p><span class="source">PDF p.11 · Fig.9</span></p></article>
+    <article class="card result span-7"><h3>初始化：从线性爆炸到常量 footprint</h3>
+      <div class="compare"><div class="box"><b>Standard virtual ranks · 512</b><p><strong>756.0s</strong><br>544.5GB CPU · 103.7GB GPU<br>≥1024 ranks：OOM</p></div><div class="arrow">→</div><div class="box"><b>CrystalLLM · 8192</b><p><strong>44.3s</strong><br>每块 physical GPU 5.4GB<br>footprint 近似常量</p></div></div><p><span class="source">PDF p.11–12 · Fig.11</span></p></article>
+    <article class="card result span-12"><h3>为什么真实执行优于手工 simulator</h3>
+      <div class="grid-3">
+        <div><div class="big-number" style="font-size:3rem;color:var(--mint)">0.58%</div><b>CrystalLLM</b><p>真实程序 + 真实 GPU/NCCL，graph 只替代远端计算。</p></div>
+        <div><div class="big-number" style="font-size:3rem;color:var(--amber)">≈12→64%</div><b>Phantora</b><p>典型误差约 12%；序列长度改变后最高约 64%。</p></div>
+        <div><div class="big-number" style="font-size:3rem;color:var(--rose)">77.2%</div><b>SimAI</b><p>大规模 MoE 平均误差；workload file 漏掉 PP bubble 与 MoE 操作开销。</p></div>
+      </div><p><span class="source">PDF p.12 · Fig.14；p.18 · Fig.15</span></p></article>
+  </div>
+  <h3 style="margin-top:34px">改变训练优化后，仍能跟随真实行为</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>配置</th><th>Baseline iteration (s)</th><th>CrystalLLM (s)</th><th>Baseline memory (GB)</th><th>CrystalLLM (GB)</th></tr></thead>
+    <tbody>
+      <tr><td>Baseline</td><td>5.62 (+0.29/−0.08)</td><td>5.70</td><td>133.76</td><td>133.76</td></tr>
+      <tr><td>Flash Attention Off</td><td>7.74 (+0.24/−0.08)</td><td>7.70</td><td>135.22</td><td>135.22</td></tr>
+      <tr><td>P2P Overlap Off</td><td>5.71 (+0.38/−0.09)</td><td>5.82</td><td>133.74</td><td>133.74</td></tr>
+      <tr><td>Offload Optimizer</td><td>11.98 (+0.51/−0.24)</td><td>11.61</td><td>112.07</td><td>112.07</td></tr>
+      <tr><td>Recompute</td><td>7.07 (+0.37/−0.08)</td><td>7.21</td><td>98.13</td><td>98.13</td></tr>
+    </tbody>
+  </table></div>
+  <p><span class="source">PDF p.13 · Table 4</span></p>
+</div></section>
+<section id="limits"><div class="wrap">
+  <div class="section-head"><div><div class="section-kicker">06 · Boundaries</div><h2>它复现什么，<br>又不复现什么</h2></div><p>CrystalLLM 的目标是围绕少量 ranks 重建真实执行环境，而不是预测尚不存在的软件/硬件，或复刻每一种全局随机现象。</p></div>
+  <div class="limitations">
+    <div class="card challenge"><h3 style="color:var(--mint)">适合</h3><ul><li>同配置下执行与通信序列确定</li><li>DP replicas 在结构和稳定期 timing 上近似对称</li><li>性能、OOM、allocator、kernel 与局部通信问题</li><li>已有可执行代码和目标 GPU/NCCL 环境</li></ul></div>
+    <div class="card challenge"><h3 style="color:var(--rose)">不适合</h3><ul><li>RL 等数据驱动控制流持续变化的 workload</li><li>数值收敛与长期漂移</li><li>依赖所有流量共同产生的全局拥塞</li><li>罕见 straggler 分布；当前也不支持 fused compute-communication kernels</li></ul></div>
+  </div>
+  <p class="note" style="margin-top:18px"><strong>一句话总结：</strong>CrystalLLM 不是把 8192-GPU 训练“缩成”256 GPU，而是让 256 GPU 分工扮演一个 8192-rank 世界，并只在观察边界保留昂贵的真实执行。<span class="source">解读；依据 PDF p.3–4 · §3.1</span></p>
+</div></section>
+</main>
+<footer><div class="wrap"><div class="paper-ref"><strong>论文：</strong> Shaoke Xi et al. “A Few GPUs, A Whole Lotta Scale: Faithful LLM Training Emulation with CrystalLLM.” SOSP ’26. 本页所有页码均指 PDF 物理页码；图形为依据论文重绘的解释性视觉，不替代原论文。<br><a href="sosp26-crystalllm.pdf">阅读原论文 PDF</a></div></div></footer>
+</body>
+</html>
